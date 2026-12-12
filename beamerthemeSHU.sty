@@ -1,0 +1,534 @@
+% !TeX encoding = UTF-8
+% SHUBeamer 2.4.1 -- classic academic design system.
+% Copyright 2026 SzegedCN contributors. Modified for SHUBeamer 2.4.1.
+% Based on Beamer and its miniframes navigation. LPPL 1.3c; see LICENSE.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeSHU}[2026/12/12 v2.4.1 SHU classic academic theme]
+\RequirePackage{iftex}
+\ifXeTeX\else
+  \PackageError{beamerthemeSHU}{Use XeLaTeX}{Compile the ctexbeamer document with XeLaTeX.}
+\fi
+\RequirePackage{graphicx,etoolbox,lmodern}
+\mode<presentation>
+
+% 1. Options: native Beamer controls the aspect ratio and alignment.
+\newif\ifSHU@logo
+\SHU@logotrue
+\def\SHU@navigation{dots}
+\def\SHU@font{auto}
+\def\SHU@department{}
+\newif\ifSHU@autoflow\SHU@autoflowtrue
+\DeclareOptionBeamer{continuation}{\ifstrequal{#1}{manual}{\SHU@autoflowfalse}{\SHU@autoflowtrue}}
+\DeclareOptionBeamer{font}{\def\SHU@font{#1}}
+\DeclareOptionBeamer{navigation}{\def\SHU@navigation{#1}}
+\DeclareOptionBeamer{department}{\def\SHU@department{#1}}
+\DeclareOptionBeamer{logo}{\csname SHU@logo#1\endcsname}
+\ProcessOptionsBeamer
+\ifboolexpr{test {\ifdefstring{\SHU@navigation}{dots}} or test {\ifdefstring{\SHU@navigation}{sections}} or test {\ifdefstring{\SHU@navigation}{none}}}{}{%
+  \PackageWarningNoLine{beamerthemeSHU}{Unknown navigation option; using dots}\def\SHU@navigation{dots}}
+\newcommand\SHULogoPath{assets/shu-logo.png}
+% Select a department by asset filename. Preserve native logo behavior when unset.
+\newcommand\SHU@schoollogo[1]{\IfFileExists{\SHULogoPath}{\includegraphics[#1]{\SHULogoPath}}{}}
+\newcommand\SHU@logoimage[1]{\ifSHU@logo
+  \ifbeamertemplateempty{logo}{\SHU@schoollogo{#1}}{\insertlogo}\fi}
+\newcommand\SHU@coverlogo{\ifSHU@logo
+  \ifdefempty{\SHU@department}{\SHU@logoimage{width=32mm,height=11mm,keepaspectratio}}{%
+    \SHU@schoollogo{width=32mm,height=11mm,keepaspectratio}}\fi}
+\newcommand\SHU@framelogo{\ifSHU@logo
+  \ifbeamertemplateempty{logo}{%
+    \ifdefempty{\SHU@department}{\SHU@schoollogo{width=\SHULogoWidth,height=\SHULogoHeight,keepaspectratio}}{%
+      \IfFileExists{assets/departments/\SHU@department.png}{%
+        \includegraphics[width=\SHULogoWidth,height=10mm,keepaspectratio]{assets/departments/\SHU@department.png}}{%
+        \SHU@schoollogo{width=\SHULogoWidth,height=\SHULogoHeight,keepaspectratio}}}}{\insertlogo}\fi}
+\AtBeginDocument{\ifSHU@logo
+  \IfFileExists{\SHULogoPath}{}{\PackageWarningNoLine{beamerthemeSHU}{Logo file missing; logo omitted}}%
+  \ifdefempty{\SHU@department}{}{\IfFileExists{assets/departments/\SHU@department.png}{}{%
+    \PackageWarningNoLine{beamerthemeSHU}{Department logo '\SHU@department' missing; using university logo}}}\fi}
+
+% 2. Palette: one accent (SHUBlue) for hierarchy, emphasis and citations.
+% Structural bold remains native; use alert for semantic emphasis.
+\definecolor{SHUBlue}{HTML}{00457C}
+\definecolor{SHUInk}{HTML}{20252B}
+\definecolor{SHUMuted}{HTML}{626C76}
+\definecolor{SHUPaper}{HTML}{FFFFFF}
+\definecolor{SHUGreen}{HTML}{24834D}
+\definecolor{SHUSlate}{HTML}{286DB5}
+\definecolor{SHUAmber}{HTML}{9B750C}
+\definecolor{SHUGreenLight}{HTML}{F0F8F2}
+\definecolor{SHUAmberLight}{HTML}{FCF9EE}
+\definecolor{SHUSlateLight}{HTML}{EFF5FC}
+\setbeamercolor{normal text}{fg=SHUInk,bg=SHUPaper}
+\setbeamercolor{structure}{fg=SHUBlue}
+\setbeamercolor{alerted text}{fg=SHUBlue}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamercolor{example text}{fg=SHUSlate}
+\setbeamercolor{frametitle}{fg=SHUBlue,bg=SHUPaper}
+\setbeamercolor{caption}{fg=SHUInk}
+\setbeamercolor{caption name}{fg=SHUInk}
+\setbeamercolor{footnote}{fg=SHUMuted}
+\setbeamercolor{footnote mark}{fg=SHUBlue}
+\setbeamercolor{citation}{fg=SHUBlue}
+\setbeamercolor{bibliography item}{fg=SHUBlue}
+\setbeamercolor{bibliography entry author}{fg=SHUInk}
+\setbeamercolor{bibliography entry title}{fg=SHUInk}
+\setbeamercolor{bibliography entry location}{fg=SHUMuted}
+\setbeamercolor{bibliography entry note}{fg=SHUMuted}
+\hypersetup{colorlinks=true,linkcolor=.,citecolor=SHUBlue,urlcolor=SHUBlue}
+\AddToHook{package/listings/after}{%
+\lstdefinestyle{SHU}{basicstyle=\small\ttfamily\color{SHUInk},
+  keywordstyle=\color{SHUBlue}\bfseries,stringstyle=\color{SHUGreen},
+  commentstyle=\color{SHUMuted},showstringspaces=false,breaklines=true,
+  columns=fullflexible,keepspaces=true,frame=none,
+  aboveskip=5pt,belowskip=5pt}}
+% 3. Shared grid and typography. Lengths derived from class body size,
+% while horizontal margins are relative to the paper (SzegedCN v6.4).
+\newif\ifSHUWide
+\ifdim\paperwidth>1.5\paperheight\SHUWidetrue\fi
+\newlength\SHUMargin
+\newlength\SHUContentWidth
+\newlength\SHUBodyPt
+\newlength\SHULeading
+\newlength\SHUSpaceXS
+\newlength\SHUSpaceS
+\newlength\SHUSpaceM
+\newlength\SHUSpaceL
+\setlength\SHUMargin{.075\paperwidth}
+\ifSHUWide
+  \setlength\SHUMargin{.055\paperwidth}
+  \PackageWarningNoLine{beamerthemeSHU}{Wide format retained for legacy documents; 2.0 design baseline is 4:3}
+\fi
+\setlength\SHUContentWidth{\dimexpr\paperwidth-2\SHUMargin\relax}
+\setbeamersize{text margin left=\SHUMargin,text margin right=\SHUMargin}
+\setlength\SHUBodyPt{\f@size pt}
+\setlength\SHULeading{1.50\SHUBodyPt}
+\setlength\SHUSpaceXS{.25\SHUBodyPt}
+\setlength\SHUSpaceS{.50\SHUBodyPt}
+\setlength\SHUSpaceM{.75\SHUBodyPt}
+\setlength\SHUSpaceL{\SHUBodyPt}
+\newlength\SHUHeaderHeight \setlength\SHUHeaderHeight{6mm}
+\newlength\SHUFooterHeight \setlength\SHUFooterHeight{4mm}
+\newlength\SHULogoWidth \setlength\SHULogoWidth{25mm}
+\newlength\SHULogoHeight \setlength\SHULogoHeight{7mm}
+\newlength\SHUTitleLogoGap \setlength\SHUTitleLogoGap{5mm}
+% Balance the visible margins around the natural title group. The body
+% begins with its own first-line metrics, so the explicit bottom gap is smaller.
+% Replace native .25em; do not double-count the native .2cm top inset.
+\newlength\SHUTitleTopGap \setlength\SHUTitleTopGap{.875\SHUBodyPt}
+\newlength\SHUTitleBodyGap \setlength\SHUTitleBodyGap{.125\SHUBodyPt}
+% Apply the shared title/body gap before Beamer measures available frame height.
+% Keep the native stretch (center/bottom alignment) and titleless/continuation insets.
+\newcommand\SHU@titledtopskip{%
+  \ifvoid\beamer@frametitlebox\else
+    \ifdim\beamer@frametopskip=.2cm\relax
+      \beamer@frametopskip=0pt plus .5\paperheight\relax
+    \fi
+    \ifdim\beamer@frametopskipautobreak=.2cm\relax
+      \beamer@frametopskipautobreak=0pt plus .5\paperheight\relax
+    \fi
+  \fi}
+\patchcmd{\endbeamer@frameslide}{\vskip0.25em}{\vskip\SHUTitleBodyGap\relax}{%
+  \patchcmd{\endbeamer@frameslide}{\advance\beamer@frametextheight by-\ht\beamer@frametitlebox}{%
+    \SHU@titledtopskip\advance\beamer@frametextheight by-\ht\beamer@frametitlebox}{}{%
+    \PackageWarningNoLine{beamerthemeSHU}{Native top skip patch unavailable; retaining Beamer inset}}%
+}{\PackageWarningNoLine{beamerthemeSHU}{Native title gap patch unavailable; retaining Beamer spacing}}
+\newcommand\SHU@typesize[2]{\fontsize{#1\SHUBodyPt}{#2\SHUBodyPt}\selectfont}
+\newcommand\SHU@bodysize{\fontsize{\SHUBodyPt}{\SHULeading}\selectfont}
+\newcommand\SHU@captionsize{\SHU@typesize{.85}{1.25}}
+\newcommand\SHU@navsize{\SHU@typesize{.65}{.80}}
+\newcommand\SHU@metasize{\SHU@typesize{.65}{.80}}
+% CTeX supplies the portable Kai family. Only the sans family is selected here.
+% Set \SHUPreferredFont before loading the theme; font=fandol is reproducible.
+\providecommand\SHUPreferredFont{Source Han Sans SC}
+\newcommand\SHUChosenFont{FandolHei}
+\newcommand\SHU@titleweight{\bfseries}
+\ifdefstring{\SHU@font}{auto}{%
+  \IfFontExistsTF{\SHUPreferredFont}{\edef\SHUChosenFont{\SHUPreferredFont}}{%
+    \IfFontExistsTF{Source Han Sans SC}{\def\SHUChosenFont{Source Han Sans SC}}{%
+      \IfFontExistsTF{Sarasa Gothic SC}{\def\SHUChosenFont{Sarasa Gothic SC}}{%
+        \IfFontExistsTF{Noto Sans CJK SC}{\def\SHUChosenFont{Noto Sans CJK SC}}{}}}}}{%
+  \ifdefstring{\SHU@font}{fandol}{}{\PackageWarningNoLine{beamerthemeSHU}{Unknown font option; using Fandol}}}
+\ifdefstring{\SHUChosenFont}{FandolHei}{%
+  \setCJKsansfont[Scale=.95,BoldFont=FandolHei-Bold.otf,ItalicFont=FandolHei-Regular.otf,BoldItalicFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}%
+}{%
+  \setCJKsansfont[Scale=.95,ItalicFont=*,BoldItalicFont=*]{\SHUChosenFont}%
+  \IfFontExistsTF{\SHUChosenFont\space Medium}{%
+    \newCJKfontfamily\SHU@medium[Scale=.95]{\SHUChosenFont\space Medium}%
+    \renewcommand\SHU@titleweight{\mdseries\SHU@medium}}{}}
+\typeout{SHU FONT: \SHUChosenFont; BODY: \the\SHUBodyPt; LEADING: \the\SHULeading}
+\xeCJKsetup{PunctStyle=quanjiao,CJKecglue={\hskip .16em plus .04em minus .04em}}
+\usefonttheme[onlymath]{serif}
+\let\SHU@oldnormalsize\normalsize
+\renewcommand\normalsize{\SHU@oldnormalsize\SHU@bodysize
+  \abovedisplayskip=\dimexpr\SHUSpaceS\relax plus 1pt minus 1pt\relax
+  \belowdisplayskip=\dimexpr\SHUSpaceS\relax plus 1pt minus 1pt\relax
+  \abovedisplayshortskip=\dimexpr\SHUSpaceS\relax plus 1pt\relax
+  \belowdisplayshortskip=\dimexpr\SHUSpaceS\relax plus 1pt\relax}
+\AtBeginDocument{\normalsize\setlength{\parindent}{0pt}\setlength{\parskip}{\SHUSpaceS}}
+\setbeamerfont{title}{size={\SHU@typesize{2.3}{2.9}},series=\SHU@titleweight}
+\setbeamerfont{subtitle}{size={\SHU@typesize{1.1}{1.6}},series=\mdseries}
+\setbeamerfont{frametitle}{size={\SHU@typesize{1.5}{2.0}},series=\SHU@titleweight}
+\setbeamerfont{framesubtitle}{size=\SHU@bodysize,series=\mdseries}
+\setbeamerfont{author}{size={\SHU@typesize{1.1}{1.5}}}
+\setbeamerfont{institute}{size={\SHU@typesize{.9}{1.2}}}
+\setbeamerfont{date}{size={\SHU@typesize{.85}{1.2}}}
+\setbeamerfont{caption}{size=\SHU@captionsize}
+\setbeamerfont{caption name}{size=\SHU@captionsize,series=\bfseries}
+\setbeamerfont{section in toc}{size={\SHU@typesize{1.1}{1.5}},series=\SHU@titleweight}
+\setbeamerfont{subsection in toc}{size=\SHU@bodysize,series=\mdseries}
+\setbeamerfont{subsubsection in toc}{size=\SHU@bodysize,series=\mdseries}
+\setbeamercolor{section in toc}{fg=SHUBlue}
+\setbeamercolor{subsection in toc}{fg=SHUInk}
+\setbeamercolor{subsubsection in toc}{fg=SHUInk}
+\setbeamerfont{footnote}{size={\SHU@typesize{.75}{1.0}}}
+\setbeamerfont{bibliography item}{size={\SHU@typesize{.9}{1.35}}}
+\setbeamerfont{bibliography entry author}{size={\SHU@typesize{.9}{1.35}}}
+\setbeamerfont{bibliography entry title}{size={\SHU@typesize{.9}{1.35}}}
+\setbeamerfont{bibliography entry location}{size={\SHU@typesize{.9}{1.35}}}
+\setbeamerfont{bibliography entry note}{size={\SHU@typesize{.9}{1.35}}}
+\setbeamerfont{section in head/foot}{size=\SHU@navsize}
+\setbeamerfont{author in head/foot}{size=\SHU@metasize}
+\setbeamerfont{title in head/foot}{size=\SHU@metasize}
+\setbeamertemplate{navigation symbols}{}
+% The custom title area owns the logo; never draw it again in the native sidebar.
+\setbeamertemplate{sidebar right}{}
+\setbeamertemplate{itemize item}[triangle]
+\setbeamertemplate{itemize subitem}[circle]
+\setbeamertemplate{enumerate items}[circle]
+% Local list spacing preserves nested lists and native overlay semantics.
+\setlength\leftmargini{1.55em}
+\setlength\leftmarginii{1.5em}
+\setlength\leftmarginiii{1.5em}
+\setlength\labelsep{.45em}
+\AtBeginEnvironment{itemize}{\setlength\partopsep{0pt}}
+\AtBeginEnvironment{enumerate}{\setlength\partopsep{0pt}}
+\def\@listi{\leftmargin\leftmargini\topsep=\dimexpr\SHUSpaceS\relax plus 1pt minus 1pt\parsep=0pt\itemsep=\dimexpr\SHUSpaceS\relax plus 1pt minus 1pt\relax}
+\let\@listI\@listi
+\def\@listii{\leftmargin\leftmarginii\topsep=\SHUSpaceXS\parsep=0pt\itemsep=\SHUSpaceXS}
+% Native TOC entries: fixed number column, hanging titles, real hyperlinks.
+% Authors choose native columns for multi-column TOCs.
+\newlength\SHU@toclabelwidth
+\setlength\SHU@toclabelwidth{2.4\SHUBodyPt}
+\newcommand\SHU@tocsection[1]{%
+  \raggedright\setlength{\parskip}{0pt}\setlength{\leftskip}{\SHU@toclabelwidth}%
+  \noindent\llap{\makebox[\SHU@toclabelwidth][l]{%
+    \ifx\inserttocsectionnumber\@empty\else
+      {\SHU@typesize{1.2}{1.5}\bfseries\color{#1}%
+       \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber}%
+    \fi}}\inserttocsection\par}
+\newcommand\SHU@tocsub[3]{%
+  \raggedright\setlength{\parskip}{0pt}%
+  \setlength{\leftskip}{\dimexpr\SHU@toclabelwidth+#1\SHUBodyPt\relax}%
+  \noindent\llap{\makebox[\SHUBodyPt][l]{\color{#2}\raise.05ex\hbox{\scriptsize$\circ$}}}%
+  #3\par}
+\defbeamertemplate{section in toc}{SHU editorial}{\SHU@tocsection{SHUBlue!70!white}}
+\defbeamertemplate{section in toc shaded}{SHU editorial}{%
+  \usebeamerfont{section in toc}\mdseries\color{SHUMuted}\SHU@tocsection{SHUMuted}}
+\defbeamertemplate{subsection in toc}{SHU editorial}{\SHU@tocsub{1}{SHUMuted}{\inserttocsubsection}}
+\defbeamertemplate{subsection in toc shaded}{SHU editorial}{%
+  \usebeamerfont{subsection in toc}\color{SHUMuted}\SHU@tocsub{1}{SHUMuted}{\inserttocsubsection}}
+\defbeamertemplate{subsubsection in toc}{SHU editorial}{\SHU@tocsub{2}{SHUMuted}{\inserttocsubsubsection}}
+\defbeamertemplate{subsubsection in toc shaded}{SHU editorial}{%
+  \usebeamerfont{subsubsection in toc}\color{SHUMuted}\SHU@tocsub{2}{SHUMuted}{\inserttocsubsubsection}}
+\setbeamertemplate{section in toc}[SHU editorial]
+\setbeamertemplate{section in toc shaded}[SHU editorial]
+\setbeamertemplate{subsection in toc}[SHU editorial]
+\setbeamertemplate{subsection in toc shaded}[SHU editorial]
+\setbeamertemplate{subsubsection in toc}[SHU editorial]
+\setbeamertemplate{subsubsection in toc shaded}[SHU editorial]
+% Replace only native inter-section glue; leave filtering, overlays, links,
+% counters and part handling to Beamer. If internals change, retain its glue.
+\patchcmd{\beamer@sectionintoc}{\ifx\beamer@toc@ooss\beamer@hidetext\vskip1.5em \else\vfill\fi}{\vskip\SHUSpaceM}{}{%
+  \PackageWarningNoLine{beamerthemeSHU}{Native TOC spacing patch unavailable; using Beamer spacing}}
+\setbeamertemplate{frametitle continuation}{\ifnum\insertcontinuationcount>1\space(\insertcontinuationcount)\fi}
+% Use Beamer's native caption measuring/centering. Long captions are laid
+% out as a paragraph with a measured hanging indent, not a fixed offset.
+\newsavebox\SHU@captionlabel
+\defbeamertemplate{caption}{SHU hanging}{%
+  \raggedright\setlength{\parskip}{0pt}%
+  \sbox\SHU@captionlabel{{\usebeamerfont{caption name}\usebeamercolor[fg]{caption name}%
+    \edef\SHU@captionname{\insertcaptionname}%
+    \ifdefstring{\SHU@captionname}{图}{\insertcaptionname\insertcaptionnumber}{%
+      \ifdefstring{\SHU@captionname}{表}{\insertcaptionname\insertcaptionnumber}{\insertcaptionname~\insertcaptionnumber}}%
+    \hspace{1em}}}%
+  \hangindent=\wd\SHU@captionlabel\hangafter=1\relax
+  \noindent\usebox\SHU@captionlabel\insertcaption\par}
+\setbeamertemplate{caption}[SHU hanging]
+\setlength\abovecaptionskip{\SHUSpaceS}
+\setlength\belowcaptionskip{\SHUSpaceXS}
+\theoremstyle{definition}
+\@ifundefined{th@plain}{}{\let\th@plain\th@definition}
+\AtBeginDocument{\deftranslation[to=English]{Theorem}{定理}%
+  \deftranslation[to=English]{Definition}{定义}%
+  \deftranslation[to=English]{Lemma}{引理}%
+  \deftranslation[to=English]{Corollary}{推论}%
+  \deftranslation[to=English]{Example}{例}%
+  \deftranslation[to=English]{Proof}{证明}}
+
+% 4. Native navigation, fixed chrome and bounded capacity fallback.
+\useoutertheme[subsection=false]{miniframes}
+\setbeamercolor{section in head/foot}{fg=white,bg=SHUBlue}
+\setbeamercolor{mini frame}{fg=white,bg=SHUBlue}
+\setbeamercolor{author in head/foot}{fg=white,bg=SHUBlue}
+\setbeamercolor{title in head/foot}{fg=white,bg=SHUBlue}
+\setbeamercolor{SHU footer}{fg=white,bg=SHUBlue}
+\setbeamersize{mini frame size=1.55mm,mini frame offset=.05mm}
+\setbeamertemplate{section in head/foot shaded}{\color{white!65!SHUBlue}\insertsectionhead}
+\setbeamertemplate{mini frame in other section}[default][60]
+\setbeamertemplate{mini frame in other subsection}[default][100]
+% Measure native section and dot capacity without constructing PDF links.
+\newdimen\SHU@navneed
+\newdimen\SHU@navnames
+\newdimen\SHU@navname
+\newdimen\SHU@navdots
+\newcount\SHU@navcount
+\newsavebox\SHU@navmeasure
+\newcommand\SHU@navflush{%
+  \ifdim\SHU@navname>\SHU@navdots \advance\SHU@navneed by\SHU@navname
+  \else\advance\SHU@navneed by\SHU@navdots\fi
+  \advance\SHU@navnames by\SHU@navname
+  \SHU@navname=0pt\SHU@navdots=0pt}
+\newcommand\SHU@measureNav{%
+  \SHU@navneed=0pt\SHU@navnames=0pt\SHU@navname=0pt\SHU@navdots=0pt\SHU@navcount=0
+  \let\SHU@savedsectionentry\sectionentry
+  \let\SHU@savedslideentry\slideentry
+  \def\sectionentry##1##2##3##4##5{%
+    \ifnum##5=\c@part\relax
+      \SHU@navflush
+      \advance\SHU@navcount by1
+      \sbox\SHU@navmeasure{##2}\SHU@navname=\wd\SHU@navmeasure
+    \fi}%
+  \def\slideentry##1##2##3##4##5##6{%
+    \ifnum##6=\c@part\relax\ifnum##1>0\relax\ifnum##3>0\relax
+      \advance\SHU@navdots by1.55mm
+    \fi\fi\fi}%
+  \dohead\SHU@navflush
+  \ifnum\SHU@navcount>1
+    \advance\SHU@navcount by-1
+    \advance\SHU@navneed by\dimexpr4mm*\SHU@navcount\relax
+    \advance\SHU@navnames by\dimexpr4mm*\SHU@navcount\relax
+  \fi
+  \let\sectionentry\SHU@savedsectionentry
+  \let\slideentry\SHU@savedslideentry}
+\newcommand\SHU@shortnav{%
+  \hbox to\paperwidth{\hskip\SHUMargin
+    \strut\ifnum\c@section>0 \SHU@fit{\SHUContentWidth}{\insertsectionhead}\else 上海大学\fi
+    \hfil\hskip\SHUMargin}}
+\newcommand\SHU@nativeNav[1]{%
+  \hbox to\paperwidth{\hskip\dimexpr\SHUMargin-3mm\relax
+    \ifstrequal{#1}{sections}{%
+      \insertsectionnavigationhorizontal{\dimexpr\SHUContentWidth+6mm\relax}{}{}}{%
+      \begingroup\beamer@compresstrue
+      \insertnavigation{\dimexpr\SHUContentWidth+6mm\relax}%
+      \endgroup}%
+    \hskip\dimexpr\SHUMargin-3mm\relax}}
+\newcommand\SHU@navline{%
+  \ifcsname SHU@navmode@\the\c@part\endcsname\else
+    \SHU@measureNav
+    \def\SHU@navmode{dots}%
+    \ifdim\SHU@navnames>\SHUContentWidth
+      \def\SHU@navmode{short}%
+      \PackageWarningNoLine{beamerthemeSHU}{Section names exceed grid; use short section names or parts}%
+    \else
+      \ifdefstring{\SHU@navigation}{sections}{\def\SHU@navmode{sections}}{%
+        \ifdim\SHU@navneed>\SHUContentWidth
+          \def\SHU@navmode{sections}%
+          \PackageWarningNoLine{beamerthemeSHU}{Miniframe capacity exceeded; using section navigation}%
+        \fi}%
+    \fi
+    \expandafter\xdef\csname SHU@navmode@\the\c@part\endcsname{\SHU@navmode}%
+  \fi
+  \edef\SHU@navmode{\csname SHU@navmode@\the\c@part\endcsname}%
+  \ifdefstring{\SHU@navmode}{short}{\SHU@shortnav}{%
+    \expandafter\SHU@nativeNav\expandafter{\SHU@navmode}}}
+\ifdefstring{\SHU@navigation}{none}{\setbeamertemplate{headline}{}}{%
+  \setbeamertemplate{headline}{%
+    \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,vmode]{section in head/foot}%
+      \vbox to\SHUHeaderHeight{\vfil
+        \usebeamerfont{section in head/foot}\hbadness=10000\relax\SHU@navline
+        \vfil}%
+    \end{beamercolorbox}}}
+% Metadata: keep font readable; use short optional names; only bounded legacy fit.
+\newsavebox\SHU@fitbox
+\newif\ifSHU@metawarned
+\newcommand\SHU@fit[2]{\sbox\SHU@fitbox{#2}%
+  \ifdim\wd\SHU@fitbox>#1\relax
+    \ifSHU@metawarned\else\global\SHU@metawarnedtrue
+      \PackageWarningNoLine{beamerthemeSHU}{Footer metadata too long; supply optional short author/title}\fi
+    \textellipsis
+  \else\usebox\SHU@fitbox\fi}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,vmode]{SHU footer}%
+    \vbox to\SHUFooterHeight{\vfil\SHU@metasize
+      \hbox to\paperwidth{\hskip\SHUMargin
+        \makebox[.25\SHUContentWidth][l]{\strut\SHU@fit{.23\SHUContentWidth}{\insertshortauthor}}%
+        \makebox[.50\SHUContentWidth][c]{\strut\SHU@fit{.48\SHUContentWidth}{\insertshorttitle}}%
+        \makebox[.25\SHUContentWidth][r]{\strut
+          \ifbeamer@noframenumbering 上海大学\else\insertframenumber\,/\,\inserttotalframenumber\fi}%
+        \hskip\SHUMargin}\vfil}%
+  \end{beamercolorbox}}
+% Center the logo and the complete, naturally wrapped title group.
+% Use vertical mode so no extra paragraph baseline is introduced by the row.
+\newsavebox\SHU@logobox
+\newsavebox\SHU@titlebox
+\newdimen\SHU@titlewidth
+\newcommand\SHU@titletext{\usebeamerfont{frametitle}\raggedright
+  \strut\insertframetitle\strut\par
+  \ifx\insertframesubtitle\@empty\else\vskip\SHUSpaceXS
+    {\usebeamerfont{framesubtitle}\color{SHUMuted}\insertframesubtitle\par}\fi}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip\vskip\SHUTitleTopGap
+  \begin{beamercolorbox}[wd=\textwidth,sep=0pt,vmode]{frametitle}%
+    \sbox\SHU@logobox{\SHU@framelogo}%
+    \SHU@titlewidth=\textwidth
+    \ifdim\wd\SHU@logobox>0pt
+      \advance\SHU@titlewidth by-\wd\SHU@logobox
+      \advance\SHU@titlewidth by-\SHUTitleLogoGap
+    \fi
+    \setbox\SHU@titlebox=\vbox{\hsize=\SHU@titlewidth\linewidth=\hsize\parindent=0pt\SHU@titletext}%
+    \nointerlineskip\hbox to\textwidth{%
+      \raise\dimexpr(\dp\SHU@titlebox-\ht\SHU@titlebox)/2\relax\box\SHU@titlebox
+      \hfil\raise\dimexpr(\dp\SHU@logobox-\ht\SHU@logobox)/2\relax\box\SHU@logobox}%
+  \end{beamercolorbox}}
+
+% 5. Classic blue-panel cover (2.4.1).
+% Use measured natural boxes. The panel spans the same grid as the body;
+% its title group has equal top/bottom M padding and L horizontal insets.
+\newcommand\SHU@email{}
+\newcommand\email[1]{\renewcommand\SHU@email{#1}}
+\setbeamercolor{title}{fg=white,bg=SHUBlue}
+\setbeamercolor{subtitle}{fg=SHUMuted}
+\setbeamertemplate{title page}{%
+  \begingroup\parskip=0pt\parindent=0pt\centering
+  \vbox to\dimexpr\textheight-5pt\relax{%
+    \vskip0pt plus36fil
+    \begin{beamercolorbox}[wd=\linewidth,sep=\SHUSpaceM,center]{title}
+      \usebeamerfont{title}\inserttitle\par
+      \ifx\insertsubtitle\@empty\else\vskip\SHUSpaceXS
+        {\usebeamerfont{subtitle}\color{white}\insertsubtitle\par}\fi
+    \end{beamercolorbox}%
+    \vskip0pt plus30fil
+    {\usebeamerfont{author}\insertauthor\par}%
+    \ifx\SHU@email\@empty\else\vskip\SHUSpaceXS
+      {\SHU@captionsize\ttfamily\color{SHUMuted}\SHU@email\par}\fi
+    \ifx\insertinstitute\@empty\else\vskip\SHUSpaceS
+      {\usebeamerfont{institute}\color{SHUMuted}\insertinstitute\par}\fi
+    \ifx\insertdate\@empty\else\vskip\SHUSpaceS
+      {\usebeamerfont{date}\color{SHUMuted}\insertdate\par}\fi
+    \ifSHU@logo\vskip0pt plus20fil
+      \SHU@coverlogo\par\fi
+    \vskip0pt plus14fil}%
+  \endgroup}
+\setbeamertemplate{section page}{%
+  \begingroup\centering\parskip=0pt
+  {\usebeamerfont{subtitle}\color{SHUMuted}第\insertsectionnumber 节\par}%
+  \vskip\SHUSpaceL
+  {\SHU@typesize{2.2}{2.75}\SHU@titleweight\color{SHUBlue}\insertsectionhead\par}%
+  \endgroup}
+% 6. Native quote/quotation: one outer spacing rhythm, native indentation.
+\newcommand\SHU@quotelist{%
+  \let\SHU@originalquoteList\list
+  \def\list##1##2{\let\list\SHU@originalquoteList
+    \list{##1}{##2\topsep=0pt\partopsep=0pt\parsep=\SHUSpaceXS}}}
+\newcommand\SHU@quotebegin[1]{%
+  \par\addvspace{\SHUSpaceM}\nointerlineskip
+  \begin{beamercolorbox}[wd=\linewidth,vmode]{#1}\SHU@quotelist}
+\newcommand\SHU@quoteend{%
+  \end{beamercolorbox}\par\nointerlineskip\addvspace{\SHUSpaceXS}}
+\setbeamertemplate{quote begin}{\SHU@quotebegin{quote}}
+\setbeamertemplate{quote end}{\SHU@quoteend}
+\setbeamertemplate{quotation begin}{\SHU@quotebegin{quotation}}
+\setbeamertemplate{quotation end}{\SHU@quoteend}
+\newif\ifSHU@inquote
+\AtBeginEnvironment{quote}{\SHU@inquotetrue}
+\AtBeginEnvironment{quotation}{\SHU@inquotetrue}
+\setbeamercolor{quote}{fg=SHUBlue}
+\setbeamercolor{quotation}{fg=SHUBlue}
+\setbeamerfont{quote}{parent={},family=\rmfamily\kaishu,shape=\upshape,series=\mdseries}
+\setbeamerfont{quotation}{parent={},family=\rmfamily\kaishu,shape=\upshape,series=\mdseries}
+% Preserve the quote locator; elsewhere use an unobtrusive ordinary note.
+% No automatic prefix, punctuation, box, rule or forced new source line.
+% Use \source only for a necessary separate note; short citations may be
+% integrated directly into \caption. Scope narrow figures with a minipage.
+\newcommand\source[1]{\par\nobreak\vskip\SHUSpaceXS
+  {\normalfont\sffamily\heiti\mdseries\color{SHUMuted}%
+   \setbeamercolor{citation}{fg=SHUMuted}%
+   \hypersetup{urlcolor=SHUMuted,linkcolor=SHUMuted,citecolor=SHUMuted}%
+   \ifSHU@inquote\SHU@captionsize\raggedleft
+   \else\SHU@typesize{.75}{1.0}\raggedright\fi
+   \setlength{\parskip}{0pt}\noindent#1\par}}
+% 7. Footnotes, bibliography and native content styles.
+% Compact hanging footnotes. Rule is called only when Beamer has footnotes.
+\newsavebox\SHU@fnmark
+\newdimen\SHU@fnindent
+\setlength{\skip\footins}{3pt}
+\renewcommand\footnoterule{\kern-2.35pt\hrule width22mm height.35pt\kern2pt}
+\setbeamertemplate{footnote}{%
+  \parindent=0pt\parskip=0pt\raggedright
+  \sbox\SHU@fnmark{\usebeamercolor[fg]{footnote mark}\insertfootnotemark}%
+  \SHU@fnindent=8pt
+  \ifdim\wd\SHU@fnmark>5pt \SHU@fnindent=\dimexpr\wd\SHU@fnmark+3pt\relax\fi
+  \hangindent=\SHU@fnindent\hangafter=1
+  \noindent\makebox[\SHU@fnindent][l]{\usebox\SHU@fnmark}\insertfootnotetext\par\vskip1pt}
+% Native bibliography styles and labels. Default only before biblatex is loaded;
+% explicit document options (numeric, gb7714-2015ay, etc.) take precedence.
+\@ifpackageloaded{biblatex}{}{\PassOptionsToPackage{style=authoryear}{biblatex}}
+\AtEndPreamble{\@ifpackageloaded{biblatex}{%
+  \AtEveryCite{\usebeamercolor[fg]{citation}}%
+  \AtEveryMultiCite{\usebeamercolor[fg]{citation}}%
+  \renewcommand*{\bibfont}{\SHU@typesize{.9}{1.35}}%
+  \setlength{\bibitemsep}{\SHUSpaceM}}{}}
+\AtBeginEnvironment{thebibliography}{\SHU@typesize{.9}{1.35}}
+\providecommand\insertbiblabel{}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{theorems}[numbered]
+% Native blocks: a single tinted panel with a visible left rule.
+% Title fg is the rule color; body bg is the unified panel color.
+\setbeamercolor{block title}{fg=SHUGreen,bg=SHUGreenLight}
+\setbeamercolor{block body}{fg=SHUInk,bg=SHUGreenLight}
+\setbeamercolor{block title alerted}{fg=SHUAmber,bg=SHUAmberLight}
+\setbeamercolor{block body alerted}{fg=SHUInk,bg=SHUAmberLight}
+\setbeamercolor{block title example}{fg=SHUSlate,bg=SHUSlateLight}
+\setbeamercolor{block body example}{fg=SHUInk,bg=SHUSlateLight}
+\setbeamerfont{block title}{series=\bfseries,size=\normalsize}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamerfont{block title alerted}{parent=block title}
+\setbeamerfont{block title example}{parent=block title}
+\setbeamerfont{block body alerted}{parent=block body}
+\setbeamerfont{block body example}{parent=block body}
+\newsavebox\SHU@blockbox
+\newcommand\SHU@blockbegin[2]{%
+  \par\addvspace{\SHUSpaceM}\nointerlineskip
+  \def\SHU@blocktitlecolor{#1}\def\SHU@blockbodycolor{#2}%
+  \setbox\SHU@blockbox=\vbox\bgroup\color@begingroup
+    \hsize=\dimexpr\linewidth-1.4pt-2\SHUSpaceS\relax
+    \linewidth=\hsize\textwidth=\hsize\@totalleftmargin=0pt\parshape=0
+    \leftskip=0pt\rightskip=0pt plus 1fil\parindent=0pt\parskip=\SHUSpaceXS
+    \usebeamerfont{#2}\usebeamercolor[fg]{#2}%
+    \ifx\insertblocktitle\@empty\else
+      {\usebeamerfont*{#1}\usebeamercolor[fg]{#1}\noindent\insertblocktitle\par}%
+      \nobreak\nointerlineskip\addvspace{.35\SHUBodyPt}
+    \fi
+    \ignorespaces}
+\newcommand\SHU@blockend{%
+  \par\color@endgroup\egroup
+  \begingroup
+    \fboxsep=\SHUSpaceS
+    \usebeamercolor{\SHU@blocktitlecolor}%
+    \usebeamercolor{\SHU@blockbodycolor}%
+    \nointerlineskip\hbox{{\color{\SHU@blocktitlecolor.fg}\vrule width 1.4pt}%
+      \ifbeamercolorempty[bg]{\SHU@blockbodycolor}%
+        {\kern\fboxsep\vbox{\kern\fboxsep\box\SHU@blockbox\kern\fboxsep}\kern\fboxsep}%
+        {\colorbox{\SHU@blockbodycolor.bg}{\box\SHU@blockbox}}}%
+  \endgroup
+  \nointerlineskip\addvspace{\SHUSpaceXS}}
+\setbeamertemplate{block begin}{\SHU@blockbegin{block title}{block body}}
+\setbeamertemplate{block end}{\SHU@blockend}
+\setbeamertemplate{block alerted begin}{\SHU@blockbegin{block title alerted}{block body alerted}}
+\setbeamertemplate{block alerted end}{\SHU@blockend}
+\setbeamertemplate{block example begin}{\SHU@blockbegin{block title example}{block body example}}
+\setbeamertemplate{block example end}{\SHU@blockend}
+% Consistent table style, no size switching.
+\AtBeginEnvironment{table}{\setlength\tabcolsep{3pt}\renewcommand\arraystretch{1.15}}
+\AddToHook{package/siunitx/after}{\sisetup{detect-weight=true,detect-family=true,mode=text}}
+\RequirePackage{shubeamer-flow}
+\mode<all>

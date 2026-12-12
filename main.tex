@@ -1,0 +1,276 @@
+% !TeX program = xelatex
+% SHUBeamer 2.4.1: canonical interdisciplinary demonstration.
+% Compile from the repository root with XeLaTeX and Biber.
+\documentclass[10pt,aspectratio=43,t,compress,fontset=fandol]{ctexbeamer}
+\usetheme{SHU}
+\usepackage{booktabs}
+% Chinese author-year citations; the core theme also defaults to authoryear.
+\usepackage[backend=biber,style=gb7714-2015ay,maxcitenames=2]{biblatex}
+\addbibresource{references.bib}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\newlength{\WindUnit}
+\title[SHUBeamer 模板]{SHUBeamer模板}
+\subtitle{Unofficial Beamer Template for Shanghai University}
+\author[地方性之鼠]{地方性之鼠 · Local MouSHU}
+\email{example@shu.edu.cn}
+\institute{School of Sociology and Political Science}
+\date{December 12, 2026}
+\begin{document}
+\section{封面}
+\begin{frame}[c,noframenumbering]\titlepage\end{frame}
+
+% Four slides: concept, theme, workflow, distinctive features.
+\section{教学}
+\begin{frame}[c]{LaTeX 是什么？}
+  LaTeX 是一种基于文本源码的排版系统。作者描述内容与结构，编译器生成 PDF。
+
+  \medskip
+  \begin{center}
+    \alert{编写源码}\quad $\longrightarrow$\quad \textbf{编译}\quad $\longrightarrow$\quad \textbf{PDF}
+  \end{center}
+  \medskip
+  \begin{exampleblock}{一个公式}
+    \texttt{\detokenize{\[ (a+b)^2=a^2+2ab+b^2 \]}}
+    \[
+      (a+b)^2=a^2+2ab+b^2
+    \]
+  \end{exampleblock}
+  适合需要统一排版、数学公式、图表和参考文献的学术文档。
+\end{frame}
+
+\begin{frame}[c]{SHUBeamer 是什么？}
+  \begin{description}[SHUBeamer]
+    \item[LaTeX] 排版系统：编写并编译学术文档。
+    \item[Beamer] 文档类：用 LaTeX 制作幻灯片。
+    \item[SHUBeamer] 非官方上海大学主题：提供统一的学术版式。
+  \end{description}
+  \medskip
+  \begin{block}{加载主题}
+    \texttt{\detokenize{\usetheme{SHU}}}\par
+    \texttt{\detokenize{\usetheme[department=sociology]{SHU}}}\par
+    \small 第二种写法在正文使用社会学院院徽，封面保留校标。
+  \end{block}
+  内容使用原生 Beamer 命令；字体、颜色、版心由主题统一管理。
+\end{frame}
+
+\begin{frame}[c]{如何开始使用？}
+  \textbf{在线编译}\quad
+  \href{https://www.overleaf.com/}{Overleaf}、\href{https://www.texpage.com/zh}{TeXPage}
+  \begin{enumerate}
+    \item 上传项目 ZIP，或解压后导入全部文件。
+    \item 主文件选择 \texttt{main.tex}，编译器选择 \alert{XeLaTeX}。
+    \item 修改封面信息及 \texttt{frame} 内容，重新编译并下载 PDF。
+  \end{enumerate}
+  \medskip
+  \textbf{本地编译}\quad TeX Live + 编辑器（如 TeXstudio）
+  \begin{exampleblock}{}
+    \texttt{latexmk -xelatex main.tex}
+  \end{exampleblock}
+  \small 本示例使用 BibLaTeX 与 Biber；需选择支持这些工具的编译环境。
+\end{frame}
+
+\begin{frame}[c]{SHUBeamer 的特点}
+  \begin{itemize}
+    \item \alert{静态内容自动续页}：超出页面高度时按自然内容分页，长表续页重复表头，共享逻辑页码。
+    \item \alert{学术排版统一}：图表悬挂题注、田野引文、出处、脚注及作者—年份引用。
+    \item \alert{原生接口优先}：使用 \texttt{frame}、\texttt{columns}、\texttt{block} 等，不另造布局语言。
+    \item \alert{院系标志可选}：封面保留上海大学校标，正文标题区可使用院徽。
+  \end{itemize}
+  \begin{alertblock}{}
+    自动续页有边界：脚注、逐步显示及不可拆分的整体色框等需按原生 Beamer 方式处理。
+  \end{alertblock}
+\end{frame}
+
+\section{演示}
+% Photograph and biographical text supplied by the user.
+\begin{frame}[c]{钱伟长与费孝通}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.54\textwidth}
+      \alert{钱伟长}（1912—2010），江苏无锡人，我国著名的力学家、应用数学家、教育家，中国科学院院士，中国近代力学的奠基人之一。在弹性力学、应用数学等领域成就卓著，主要著作有《弹性力学》等。
+
+      \smallskip
+      \alert{费孝通}（1910—2005），江苏吴江（今属苏州）人，我国著名的社会学家、人类学家、民族学家，中国社会学和人类学的奠基人之一。长期从事社会调查和研究，主要著作有《乡土中国》《江村经济》等。
+    \end{column}
+    \begin{column}{.42\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=\linewidth,keepaspectratio]{assets/qian-fei-zhang-zudao.png}
+        \caption[钱伟长与费孝通]{钱伟长与费孝通\protect\footnotemark[1]}
+        \label{fig:qian-fei}
+      \end{figure}
+    \end{column}
+  \end{columns}
+  \footnotetext[1]{摄影：张祖道。}
+\end{frame}
+\begin{frame}{抗日战争的胜利}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{.72\textwidth}\setlength{\parskip}{2.5pt}
+1945年8月15日，日本宣布无条件投降。经过十四年艰苦卓绝的抗战，中国人民终于迎来了近代以来反抗外来侵略战争的一次完全胜利。9月9日，侵华日军总司令冈村宁次在南京签署降书，按照盟国的受降安排，接受中国方面的命令。
+
+日本投降是中国人民长期坚持抗战与世界反法西斯同盟共同努力的结果，但战争结束后，中国仍然面临着接收失地、重建经济、安置难民以及国共矛盾加剧等诸多问题。
+
+在当时的中国，\alert{和平仍然是等待建设的。}
+  \end{column}
+  \begin{column}{.24\textwidth}
+    \begin{figure}
+      \centering\includegraphics[width=\linewidth,height=26mm,keepaspectratio]{assets/cao-dazhong-1945.png}
+      \caption{1945年秋，中国陆军第三方面军高级参谋曹大中向投降日军官兵训话}
+      \label{fig:cao-dazhong-1945}
+    \end{figure}
+  \end{column}
+  \end{columns}
+  \begin{quote}
+    投降之全部日本陆海空军立即停止敌对行动暂留原地待命……
+    \source{——1945年9月9日，冈村宁次于南京签署《向中国战区投降降书》}
+  \end{quote}
+\end{frame}
+
+
+\begin{frame}{Open-Source Base Model Benchmark Comparison}
+  \footnotesize
+  \setlength{\tabcolsep}{1.1pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{12mm}>{\raggedright\arraybackslash}p{28mm}>{\centering\arraybackslash}p{10mm}>{\centering\arraybackslash}p{13.9mm}*{2}{>{\centering\arraybackslash}p{13mm}}>{\centering\arraybackslash}p{13.9mm}@{}}
+    \caption{Performance comparison of open-source base models across English, Chinese, code, mathematics, and multilingual benchmarks.}\label{tab:benchmark}\\
+    \toprule
+    \multicolumn{2}{c}{\textbf{Benchmark} (Metric)} & \textbf{\# Shots} & \shortstack{\textbf{DeepSeek-}\\\textbf{V2 Base}} & \shortstack{\textbf{Qwen2.5}\\\textbf{72B Base}} & \shortstack{\textbf{LLaMA-}\\\textbf{3.1 405B}\\\textbf{Base}} & \shortstack{\textbf{DeepSeek-}\\\textbf{V3 Base}}\\
+    \midrule
+    \endfirsthead
+    \toprule
+    \multicolumn{2}{c}{\textbf{Benchmark} (Metric)} & \textbf{\# Shots} & \shortstack{\textbf{DeepSeek-}\\\textbf{V2 Base}} & \shortstack{\textbf{Qwen2.5}\\\textbf{72B Base}} & \shortstack{\textbf{LLaMA-}\\\textbf{3.1 405B}\\\textbf{Base}} & \shortstack{\textbf{DeepSeek-}\\\textbf{V3 Base}}\\
+    \midrule
+    \endhead
+    General & Architecture & -- & MoE & Dense & Dense & MoE\\
+    General & \# Activated Params & -- & 21B & 72B & 405B & 37B\\
+    General & \# Total Params & -- & 236B & 72B & 405B & 671B\\
+    \midrule
+    English & Pile-test (BPB) & -- & 0.606 & 0.638 & \textcolor{SHUBlue}{\textbf{0.542}} & 0.548\\
+    English & BBH (EM) & 3-shot & 78.8 & 79.8 & 82.9 & \textcolor{SHUBlue}{\textbf{87.5}}\\
+    English & MMLU (EM) & 5-shot & 78.4 & 85.0 & 84.4 & \textcolor{SHUBlue}{\textbf{87.1}}\\
+    English & MMLU-Redux (EM) & 5-shot & 75.6 & 83.2 & 81.3 & \textcolor{SHUBlue}{\textbf{86.2}}\\
+    English & MMLU-Pro (EM) & 5-shot & 51.4 & 58.3 & 52.8 & \textcolor{SHUBlue}{\textbf{64.4}}\\
+    English & DROP (F1) & 3-shot & 80.4 & 80.6 & 86.0 & \textcolor{SHUBlue}{\textbf{89.0}}\\
+    English & ARC-Easy (EM) & 25-shot & 97.6 & 98.4 & 98.4 & \textcolor{SHUBlue}{\textbf{98.9}}\\
+    English & ARC-Challenge (EM) & 25-shot & 92.2 & 94.5 & \textcolor{SHUBlue}{\textbf{95.3}} & \textcolor{SHUBlue}{\textbf{95.3}}\\
+    English & HellaSwag (EM) & 10-shot & 87.1 & 84.8 & \textcolor{SHUBlue}{\textbf{89.2}} & 88.9\\
+    English & PIQA (EM) & 0-shot & 83.9 & 82.6 & \textcolor{SHUBlue}{\textbf{85.9}} & 84.7\\
+    English & WinoGrande (EM) & 5-shot & \textcolor{SHUBlue}{\textbf{86.3}} & 82.3 & 85.2 & 84.9\\
+    English & RACE-Middle (EM) & 5-shot & \textcolor{SHUBlue}{\textbf{73.1}} & 68.1 & 74.2 & 67.1\\
+    English & RACE-High (EM) & 5-shot & 52.6 & 50.3 & \textcolor{SHUBlue}{\textbf{56.8}} & 51.3\\
+    English & TriviaQA (EM) & 5-shot & 80.0 & 71.9 & 82.7 & \textcolor{SHUBlue}{\textbf{82.9}}\\
+    English & NaturalQuestions (EM) & 5-shot & 38.6 & 33.2 & \textcolor{SHUBlue}{\textbf{41.5}} & 40.0\\
+    English & AGIEval (EM) & 0-shot & 57.5 & 75.8 & 60.6 & \textcolor{SHUBlue}{\textbf{79.6}}\\
+    \midrule
+    Code & HumanEval (Pass@1) & 0-shot & 43.3 & 53.0 & 54.9 & \textcolor{SHUBlue}{\textbf{65.2}}\\
+    Code & MBPP (Pass@1) & 3-shot & 65.0 & 72.6 & 68.4 & \textcolor{SHUBlue}{\textbf{75.4}}\\
+    Code & LiveCodeBench-Base (Pass@1) & 3-shot & 11.6 & 12.9 & 15.5 & \textcolor{SHUBlue}{\textbf{19.4}}\\
+    Code & CRUXEval-I (EM) & 2-shot & 52.5 & 59.1 & 58.5 & \textcolor{SHUBlue}{\textbf{67.3}}\\
+    Code & CRUXEval-O (EM) & 2-shot & 49.8 & 59.9 & 59.9 & \textcolor{SHUBlue}{\textbf{69.8}}\\
+    \midrule
+    Math & GSM8K (EM) & 8-shot & 81.6 & 88.3 & 83.5 & \textcolor{SHUBlue}{\textbf{89.3}}\\
+    \rowcolor{SHUBlue!10!white} Math & \textcolor{SHUBlue}{\textbf{MATH (EM)}} & \textcolor{SHUBlue}{\textbf{4-shot}} & \textcolor{SHUBlue}{\textbf{43.4}} & \textcolor{SHUBlue}{\textbf{54.4}} & \textcolor{SHUBlue}{\textbf{49.0}} & \textcolor{SHUBlue}{\textbf{61.6}}\\
+    Math & MGSM (EM) & 8-shot & 63.6 & 76.2 & 69.9 & \textcolor{SHUBlue}{\textbf{79.8}}\\
+    Math & CMath (EM) & 3-shot & 78.7 & 84.5 & 77.3 & \textcolor{SHUBlue}{\textbf{90.7}}\\
+    \midrule
+    Chinese & CLUEWSC (EM) & 5-shot & 82.0 & 82.5 & \textcolor{SHUBlue}{\textbf{83.0}} & 82.7\\
+    Chinese & C-Eval (EM) & 5-shot & 81.4 & 89.2 & 72.5 & \textcolor{SHUBlue}{\textbf{90.1}}\\
+    Chinese & CMMLU (EM) & 5-shot & 84.0 & \textcolor{SHUBlue}{\textbf{89.5}} & 73.7 & 88.8\\
+    Chinese & CMRC (EM) & 1-shot & \textcolor{SHUBlue}{\textbf{77.4}} & 75.8 & 76.0 & 76.3\\
+    Chinese & C3 (EM) & 0-shot & 77.4 & 76.7 & \textcolor{SHUBlue}{\textbf{79.7}} & 78.6\\
+    Chinese & CCPM (EM) & 0-shot & \textcolor{SHUBlue}{\textbf{93.0}} & 88.5 & 78.6 & 92.0\\
+    \midrule
+    Multi\-lingual & MMMLU-non-English (EM) & 5-shot & 64.0 & 74.8 & 73.8 & \textcolor{SHUBlue}{\textbf{79.4}}\\
+    \bottomrule
+  \end{longtable}
+  \source{Highlighted row is included for demonstration only; the table number is local to this example.}
+\end{frame}
+
+% Native vector illustration: figure and explanatory text share the theme grid.
+\begin{frame}{近地面风向的形成}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{.52\textwidth}
+    \begin{figure}
+      \centering
+      % Native TikZ: retain the supplied isobars and all four vector endpoints.
+% Coordinate units follow the available column width; text is not scaled.
+\begingroup
+\setlength{\WindUnit}{\dimexpr(\linewidth-2pt)/5\relax}
+\begin{tikzpicture}[
+    x=\WindUnit, y=\WindUnit,
+    >=Stealth, font=\normalsize, line width=0.6pt
+]
+    \draw[SHUMuted] (0,0) rectangle (5,3.8);
+    \foreach \y/\p in {0.8/1000,1.8/1010,2.8/1020}{
+        \draw[SHUMuted] (0.35,\y) -- (3.75,\y);
+        \node[right,inner sep=2pt,text=SHUInk] at (3.75,\y) {\p};
+    }
+    \coordinate (O) at (1.55,1.8);
+    \draw[->,SHUInk] (O) -- ++(0.42,0.50)
+        node[right,inner sep=1pt] {a};
+    \draw[->,SHUInk] (O) -- ++(-0.50,0.60)
+        node[left,inner sep=1pt] {b};
+    \draw[->,SHUBlue,line width=0.9pt] (O) -- ++(0.45,-0.48)
+        node[right,inner sep=1pt,font=\bfseries] {c};
+    \draw[->,SHUInk] (O) -- ++(0,-0.88)
+        node[left,inner sep=2pt,yshift=2pt] {d};
+\end{tikzpicture}%
+\endgroup
+      \caption{近地面风向与受力示意图}
+      \label{fig:wind-direction}
+    \end{figure}
+  \end{column}
+  \begin{column}{.44\textwidth}
+    \textbf{图中箭头的含义}\par
+    \smallskip
+    \noindent\makebox[1.5em][l]{\textbf{a}}地转偏向力\par
+    \noindent\makebox[1.5em][l]{\textbf{b}}摩擦力\par
+    \noindent\makebox[1.5em][l]{\alert{c}}\alert{风向}\par
+    \noindent\makebox[1.5em][l]{\textbf{d}}水平气压梯度力\par
+    \medskip
+    水平气压梯度力、地转偏向力和摩擦力共同影响近地面风向。
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% Published fieldwork excerpt, not the presenter's own research.
+\begin{frame}{被送走的“祖先”}
+  2017年7月29日，云南德宏松克村村民S因身体不适请董萨打卦。在原文所引访谈中，她说道：
+  \begin{quote}
+    平时就头晕，没有力气，也做不了活，像打摆子一样，时间有一年了。……今年请来董萨献鬼、搭桥。说是我妹妹的鬼魂咬人。
+    \source{——村民S访谈，转引自\textcite{liu2020}，第三节}
+  \end{quote}
+  \textcite{hsu2001}以“庇荫”概括祖先与后人的互惠关系；而在这一景颇族个案中，祭祀旨在安抚亡魂，最终将祖先送离人间\parencite{liu2020}。
+
+\end{frame}
+% A one-frame junior-secondary algebra demonstration.
+\begin{frame}{完全平方公式的证明}
+  \begin{block}{完全平方公式}
+    对任意实数 $a,b$，有
+    \[
+      (a+b)^2=a^2+2ab+b^2,\qquad
+      (a-b)^2=a^2-2ab+b^2.
+    \]
+  \end{block}
+  \textbf{证明：} 由乘法分配律，得
+  \[
+    \begin{aligned}
+      (a+b)^2 &=(a+b)(a+b)\\
+              &=a^2+ab+ab+b^2\\
+              &=a^2+2ab+b^2.
+    \end{aligned}
+  \]
+  将上式中的 $b$ 换为 $-b$，得
+  \[
+    (a-b)^2=a^2+2a(-b)+(-b)^2=a^2-2ab+b^2.
+  \]
+  证毕。
+\end{frame}
+
+\section{参考文献}
+\begin{frame}[allowframebreaks]{参考文献}
+  \printbibliography[heading=none]
+\end{frame}
+\end{document}

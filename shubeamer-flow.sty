@@ -1,0 +1,109 @@
+% SHUBeamer 2.4.1: native Beamer continuation adapter (LPPL 1.3c).
+\ProvidesPackage{shubeamer-flow}[2026/12/12 v2.4.1 continuation]
+\RequirePackage{longtable}
+\newif\ifSHU@implicitbreak
+\newif\ifSHU@tableopen
+\newif\ifSHU@flowpatch
+\SHU@flowpatchtrue
+\newmarks\SHU@tablemark
+\newbox\SHU@repeathead
+\newcount\SHU@tablesinframe
+\def\SHU@startflow{%
+  \global\SHU@implicitbreakfalse\global\SHU@tableopenfalse
+  \global\setbox\SHU@repeathead=\box\voidb@x\global\SHU@tablesinframe=0\relax}
+\patchcmd{\beamer@@@@frame}{\beamer@autobreakcount=0\relax}{%
+  \SHU@startflow\beamer@autobreakcount=0\relax}{}{\SHU@flowpatchfalse}
+% Determine whether an already typeset static slide needs native vsplit.
+% Never replay content or pre-scan overlay commands. Leave special modes alone.
+\def\SHU@maybecontinue{%
+  \ifSHU@flowpatch\ifSHU@autoflow\ifbeamer@autobreak\else
+  \ifbeamer@plainframe\else\ifbeamer@shrink\else\ifbeamer@slidehaszoom\else
+  \ifbeamer@noframenumbering\else\ifbeamer@twoscreenstext\else
+  \ifbeamer@anotherslide\else\ifnum\beamer@slideinframe=1\relax
+  \ifx\beamer@againname\@empty\ifvoid\beamer@footins
+  \ifdim\dimexpr\ht\beamer@framebox+\dp\beamer@framebox+\ht\beamer@frametitlebox+\dp\beamer@frametitlebox+\beamer@frametopskip\relax>\textheight
+    \beamer@autobreaktrue\global\SHU@implicitbreaktrue
+    \beamer@autobreakcount=1\relax
+    \def\beamer@autobreakfactor{.97}% leave a small bottom buffer
+    \beamer@frametopskipautobreak=\beamer@frametopskip
+    \beamer@framebottomskipautobreak=0pt plus 1fil\relax
+  \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi}
+\patchcmd{\endbeamer@frameslide}{\ifbeamer@shrink\beamer@shrinkframebox}{\SHU@maybecontinue\ifbeamer@shrink\beamer@shrinkframebox}{}{\SHU@flowpatchfalse}
+% Native autobreak already uses vsplit; record only the most recent table mark.
+\def\SHU@splitstate{%
+  \ifvoid\beamer@splitbox\global\SHU@tableopenfalse\else
+    \edef\SHU@mark{\splitbotmarks\SHU@tablemark}%
+    \ifdefstring{\SHU@mark}{start}{\global\SHU@tableopentrue}{}%
+    \ifdefstring{\SHU@mark}{end}{\global\SHU@tableopenfalse}{}%
+  \fi}
+\patchcmd{\beamer@autobreakframebox}{\global\setbox\beamer@splitbox=\box\beamer@framebox}{%
+  \global\setbox\beamer@splitbox=\box\beamer@framebox\SHU@splitstate}{}{\SHU@flowpatchfalse}
+\ifSHU@flowpatch
+  % No new frame counter, title, subtitle or logo on a continuation.
+  \def\beamer@continueautobreak{%
+    \beamer@autobreaktrue\def\beamer@autobreakfactor{.97}%
+    \beamer@frametopskipautobreak=\SHUSpaceL\relax
+    \beamer@framebottomskipautobreak=0pt plus 1fil\relax
+    \beamer@autobreakframe{%
+      \ifSHU@tableopen\copy\SHU@repeathead\nobreak\fi
+      \unvbox\beamer@splitbox}}%
+  % Write a single native entry spanning all physical pages. No counter hacks.
+  \let\SHU@nativewriteslidentry\beamer@writeslidentry
+  \def\beamer@writeslidentry{%
+    \ifvoid\beamer@splitbox
+      \global\SHU@implicitbreakfalse\SHU@nativewriteslidentry
+    \else
+      \ifSHU@implicitbreak
+        \global\SHU@implicitbreakfalse
+        \beamer@autobreakcount=1\relax\beamer@continueautobreak
+      \else\clearpage\beamer@notesactions\fi
+    \fi}
+\else
+  \PackageWarningNoLine{shubeamer-flow}{Unsupported Beamer internals; implicit pagination disabled}
+\fi
+% longtable supplies real rows and measured column widths. In a frame box its
+% output routine cannot run; use its native head box at vsplit boundaries.
+\AtBeginEnvironment{longtable}{%
+  \ifbeamer@inframe
+    \global\advance\SHU@tablesinframe by1\relax
+    \ifnum\SHU@tablesinframe>1\relax
+      \PackageError{shubeamer-flow}{Only one longtable per frame is supported}{Use separate logical frames for independent long tables.}\fi
+  \fi}
+\def\SHU@tablebegin{%
+  \ifbeamer@inframe
+    \global\setbox\SHU@repeathead=\copy\LT@head
+    \ifvoid\LT@foot\else\PackageError{shubeamer-flow}{longtable endfoot is not supported in frames}{Use a separate note or a native footnote with explicit allowframebreaks.}\fi
+    \ifvoid\LT@lastfoot\else\PackageError{shubeamer-flow}{longtable endlastfoot is not supported in frames}{Place the last rule in the data.}\fi
+    \marks\SHU@tablemark{start}\nobreak
+  \fi}
+\ExplSyntaxOn
+\patchcmd{\LT@start}{\ifvoid\LT@firsthead\copy\LT@head\else\box\LT@firsthead\fi}{%
+  \SHU@tablebegin\ifvoid\LT@firsthead\copy\LT@head\else\box\LT@firsthead\fi}{}{\PackageError{shubeamer-flow}{Unsupported longtable head hook}{Update the theme adapter.}}
+\ExplSyntaxOff
+% Suppress the longtable output-routine sentinel inside the frame vbox.
+\AtBeginEnvironment{longtable}{\ifbeamer@inframe\def\LT@end@pen{-10000}\fi}
+\AfterEndEnvironment{longtable}{\ifbeamer@inframe
+  \unskip\unpenalty\unpenalty\nobreak\marks\SHU@tablemark{end}%
+  \penalty0\vskip\LTpost\fi}
+% A longtable starts with a rule/row rather than a normal text baseline.
+% Use its native leading space on the first page; copied heads need no inset.
+\setlength\LTpre{\SHUSpaceM}
+\setlength\LTpost{\SHUSpaceS}
+
+% Longtable bypasses Beamer's caption template. Reuse it for numbered
+% captions, with a local width; native starred captions remain unnumbered.
+\setlength\LTcapwidth{\SHUContentWidth}
+\renewcommand\LT@makecaption[3]{%
+  \LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]{\LTcapwidth}{%
+    \ifx#1\@gobble
+      \usebeamerfont{caption}\usebeamercolor[fg]{caption}%
+      \raggedright\parskip=0pt\relax
+      \vskip\abovecaptionskip
+      \sbox\@tempboxa{#3}%
+      \ifdim\wd\@tempboxa>\hsize\noindent#3\par
+      \else\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi
+      \vskip\belowcaptionskip
+    \else
+      \beamer@makecaption{\LTcaptype}{#3}%
+    \fi}%
+  \hss}}}
