@@ -2,6 +2,7 @@
 [![License: LPPL 1.3c](https://img.shields.io/badge/License-LPPL%201.3c-238636?style=flat-square&logo=latex)](LICENSE)
 ![XeLaTeX](https://img.shields.io/badge/Compiler-XeLaTeX-00457C?style=flat-square&logo=latex)
 ![Version](https://img.shields.io/badge/Version-2.4.1-00457C?style=flat-square)
+![Stars](https://img.shields.io/github/stars/Rulakas/SHUBeamer)
 
 **Unofficial Beamer Template for Shanghai University**
 
